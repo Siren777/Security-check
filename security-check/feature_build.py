@@ -44,16 +44,50 @@ def specification(args):
     return "\n".join(lines).strip()
 
 
+def target_repository(explicit):
+    if explicit is not None:
+        return explicit
+    cwd = Path.cwd()
+    demo = cwd / "software-factory-ai"
+    if (cwd == Path(__file__).resolve().parent and (demo / ".git").exists()
+            and (demo / "social-demo/templates/base.html").is_file()):
+        return demo
+    return cwd
+
+
 def build(args, generate):
+    root = Path(git(target_repository(args.repo), "rev-parse", "--show-toplevel")).resolve()
+    print(f"Target repository: {root}", flush=True)
     spec = specification(args)
     if not spec:
         raise ValueError("A feature prompt is required.")
-    root = Path(git(args.repo, "rev-parse", "--show-toplevel")).resolve()
     head = git(root, "rev-parse", "--verify", "HEAD^{commit}")
     names = git(root, "ls-tree", "-rz", "--name-only", head).split("\0")
     sources = [p for p in names if Path(p).suffix in {".py", ".js", ".ts", ".tsx", ".html", ".css", ".go", ".rs"}]
     context = []
     selected = list(dict.fromkeys([*args.context, *(name for name in sources if name in spec)]))
+    styles = [name for name in sources if name.endswith(".css")]
+    if "social-demo/templates/base.html" in names and "social-demo/static/style.css" in styles:
+        styles = ["social-demo/static/style.css"]
+    # Only unqualified page-background colour requests use the single-declaration editor.
+    page_colour = re.fullmatch(
+        r"(?:please\s+)?(?:change|set|make)\s+(?:the\s+)?(?:(?:page|website|site|body)\s+)?"
+        r"background(?:\s+colou?r)?(?:\s+(?:from\s+)?[a-z#0-9]+)?\s+(?:to\s+)?(?P<colour>[a-z#0-9]+)[.!]?",
+        spec.strip(), re.I)
+    stylesheet = None
+    if page_colour and len(styles) == 1 and (not selected or selected == styles):
+        css = subprocess.check_output(["git", "-C", str(root), "show", head + ":" + styles[0]]).decode()
+        # Use this shortcut for a simple, top-level body rule with a single background.
+        bodies = list(re.finditer(r"^body\s*\{([^{}]*)\}", css, re.M))
+        if len(bodies) == 1:
+            declarations = list(re.finditer(r"(?:^|;)\s*background(?:-color)?\s*:\s*([^;{}]+);",
+                                            bodies[0][1], re.M))
+            if len(declarations) == 1:
+                start = bodies[0].start(1) + declarations[0].start(1)
+                end = bodies[0].start(1) + declarations[0].end(1)
+                stylesheet = styles[0]
+                selected = styles
+                sources = styles
     for name in selected:
         if name not in names or not name:
             raise ValueError(f"Context file is not in the selected commit: {name}")
@@ -61,7 +95,17 @@ def build(args, generate):
     prompt = ("Feature request:\n" + spec + "\nTracked source paths:\n" + "\n".join(sources[:160])
               + "\nSelected file contents:\n" + "\n".join(context))
     print(f"Qwen is coding against {root} at {head[:12]}...", flush=True)
-    answer = generate(prompt)
+    if stylesheet:
+        print(f"Stylesheet context: {stylesheet} (body background)", flush=True)
+        requested = page_colour["colour"].lower()
+        exact = {"black": "#000000", "white": "#ffffff"}.get(requested)
+        if re.fullmatch(r"#[0-9a-f]{6}", requested):
+            exact = requested
+        elif re.fullmatch(r"#[0-9a-f]{3}", requested):
+            exact = "#" + "".join(char * 2 for char in requested[1:])
+        prompt = (f"User request: {spec}\nStylesheet: {stylesheet}\n"
+                  f"Body rule: {bodies[0][0]}\nReturn the requested background colour as a six-digit hex value.")
+    answer = generate(prompt, stylesheet, exact) if stylesheet else generate(prompt)
     fenced = re.fullmatch(r"```(?:json)?\s*(.*?)\s*```", answer.strip(), flags=re.S)
     files = json.loads(fenced.group(1) if fenced else answer.strip())["files"]
     if not isinstance(files, list) or not 1 <= len(files) <= 12:
@@ -70,6 +114,13 @@ def build(args, generate):
     for item in files:
         name, content = item["path"], item["content"]
         destination(root, name)
+        if stylesheet:
+            if (name != stylesheet or len(files) != 1 or not isinstance(content, str)
+                    or not re.fullmatch(r"#[0-9a-fA-F]{6}", content)
+                    or (exact and content.lower() != exact)):
+                raise ValueError("Expected a single CSS background colour for the selected stylesheet.")
+            changes[name] = css[:start] + content + css[end:]
+            continue
         if name in changes or not isinstance(content, str) or "\x00" in content:
             raise ValueError("Invalid or duplicate generated file.")
         if name in names and name not in selected:

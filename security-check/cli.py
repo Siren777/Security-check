@@ -120,8 +120,9 @@ def main():
     inputs = build.add_mutually_exclusive_group()
     inputs.add_argument("prompt", nargs="?")
     inputs.add_argument("--prompt-file", type=Path)
-    build.add_argument("--repo", type=Path, default=Path.cwd())
+    build.add_argument("--repo", type=Path, help="Target repository (defaults to the bundled demo when launched from the tool root)")
     build.add_argument("--context", action="append", default=[], metavar="TRACKED_PATH")
+    build.add_argument("--max-tokens", type=int, default=4096, help="Feature output budget (1 to 8192)")
     build.add_argument("--check", action="store_true", help="Review the generated changes immediately")
     args = parser.parse_args(sys.argv[1:] or ["build"])
     if args.command in {"chat", "build", "train-local", "train-teacher", "train-classifier"}:

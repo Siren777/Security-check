@@ -39,6 +39,10 @@ After reviewing the files, record a local approval. The command checks the hashe
 - The fixed synthetic evaluation contains 20 issue cases and 20 clean cases. A candidate must improve correct detections by at least two and have zero regressions, new false positives, and evaluation failures. Repeating the same candidate retains the current model.
 - The evaluation file is hash-locked. The gate checks exact source overlap with training data. The templated data is for the demo and cannot establish real-world detection performance. The demo classifier and the Qwen LoRA adapter have separate training commands and model state.
 
+## Feature generation
+
+Run `./security-check build --repo /path/to/repo --prompt-file feature.txt --check` to generate a feature in a separate Git worktree. Add `--context tracked/file.py` to supply an existing file for editing. Qwen uses a JSON grammar and a default output budget of 4,096 tokens. For larger changes, set `--max-tokens 8192` or split the request into smaller features. The CLI displays the target repository before reading an interactive prompt.
+
 ## Local Qwen
 
 From the project directory, use the CLI for an offline conversation or a defensive review of a local source file.
@@ -60,7 +64,7 @@ Use Python 3.12 and run the following commands in the project directory. The mod
 
 ```sh
 python3.12 -m venv .factory/mlx-env
-.factory/mlx-env/bin/python -m pip install 'mlx==0.32.5' 'mlx-lm[train]==0.32.2'
+.factory/mlx-env/bin/python -m pip install 'mlx==0.32.5' 'mlx-lm[train]==0.32.2' 'llguidance==1.9.1'
 .factory/mlx-env/bin/hf download mlx-community/Qwen3.5-4B-4bit --revision 0e7ffd5c629ef7719d4cbc04069232580bfa9d9c --local-dir .factory/qwen
 ./security-check demo
 ```
