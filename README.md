@@ -16,6 +16,18 @@ python3 -m venv .venv
 
 The demo runs a prepared Flask and SQLite feature through regression tests and static review. Open `PR.md` in the run directory printed at the end to inspect the patch, test log, findings, and local learning results.
 
+## Build from a feature prompt
+
+After [setting up local Qwen](security-check/README.md#install-on-another-apple-silicon-mac), launch the CLI in the target repository, paste your feature prompt, and enter `/end` on its own line. Qwen writes proposed files in a separate Git worktree. Enter `/run` to review its changes against local main.
+
+From the CLI directory, you can also build from a prompt file and immediately review the result:
+
+```sh
+./security-check build --repo /path/to/project --prompt-file feature.txt --check
+```
+
+Use `--context app.py` to include an existing file from the target commit. The generated worktree path is printed for inspection.
+
 ## Review your own changes
 
 From the same directory, point the CLI at a repository with a local `main` branch. Check out the feature branch in that repository first.
