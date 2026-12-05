@@ -4,7 +4,6 @@ import ast
 import getpass
 import json
 import os
-import shlex
 from pathlib import Path
 import subprocess
 import sys
@@ -117,57 +116,20 @@ def main():
     commands.add_parser("train-local", help="Train and evaluate a local Qwen LoRA adapter")
     commands.add_parser("train-teacher", help="Generate public SQLite lessons with OpenAI, verify, and train locally")
     commands.add_parser("train-classifier", help="Train on externally generated, verified SQL classifications")
-    snapshot_if_clean = False
-    arguments = sys.argv[1:]
-    tool_root = Path(__file__).resolve().parent
-    if not arguments and Path.cwd().resolve() == tool_root:
-        if not sys.stdin.isatty():
-            parser.print_help()
-            return 0
-        print("security check")
-        print("Enter a repository path to review code. Type chat for local Qwen, demo for the sample pipeline, or history for past runs.")
-        while True:
-            try:
-                target = input("Path or command [history]: ").strip()
-            except EOFError:
-                return 0
-            command = target.casefold().rstrip(".")
-            if command in ("", "history", "press enter for history", "demo", "chat"):
-                arguments = [command if command in {"demo", "chat"} else "history"]
-                break
-            try:
-                if target.split(maxsplit=1)[0] == "cd":
-                    words = shlex.split(target)[1:]
-                    if words[:1] == ["--"]:
-                        words = words[1:]
-                    if len(words) != 1:
-                        raise ValueError("Enter one folder path after cd. Quote paths containing spaces.")
-                    target = words[0]
-                elif target.startswith(("'", '"')):
-                    words = shlex.split(target)
-                    if len(words) != 1:
-                        raise ValueError("Enter one folder path.")
-                    target = words[0]
-                path = Path(target).expanduser()
-                if not path.is_dir() and path.parts and path.parts[0].lower() == "desktop":
-                    path = Path.home().joinpath("Desktop", *path.parts[1:])
-                if not path.is_dir():
-                    raise ValueError("Folder not found. Enter an existing repository path.")
-                git(path, "rev-parse", "--show-toplevel")
-            except (ValueError, RuntimeError) as error:
-                display(str(error))
-                continue
-            except subprocess.CalledProcessError:
-                print("This folder is outside a Git working tree. Choose a repository folder.")
-                continue
-            snapshot_if_clean = True
-            arguments = ["review", "--repo", str(path)]
-            break
-    args = parser.parse_args(arguments or ["review"])
-    if args.command in {"chat", "train-local", "train-teacher", "train-classifier"}:
+    build = commands.add_parser("build", help="Generate a feature from a prepared prompt using local Qwen")
+    inputs = build.add_mutually_exclusive_group()
+    inputs.add_argument("prompt", nargs="?")
+    inputs.add_argument("--prompt-file", type=Path)
+    build.add_argument("--repo", type=Path, default=Path.cwd())
+    build.add_argument("--context", action="append", default=[], metavar="TRACKED_PATH")
+    build.add_argument("--check", action="store_true", help="Review the generated changes immediately")
+    args = parser.parse_args(sys.argv[1:] or ["build"])
+    if args.command in {"chat", "build", "train-local", "train-teacher", "train-classifier"}:
         runtime = STATE / "mlx-env" / "bin" / "python"
         worker = Path(__file__).with_name("local_qwen.py")
         command = [str(runtime), str(worker), args.command]
+        if args.command == "build":
+            command.extend(sys.argv[2:])
         if args.command == "train-classifier":
             from classification_lessons import generate
             command = [str(runtime), str(worker), "classifications", str(generate(teacher_key()))]
@@ -187,7 +149,7 @@ def main():
             env["DYLD_LIBRARY_PATH"] = str(STATE / "mlx-cpu")
         return subprocess.run(command, env=env).returncode
     if args.command == "review":
-        return review(args, snapshot_if_clean)
+        return review(args)
     if args.command == "demo":
         run_demo()
         return 0
