@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Chirp{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="{{ url_for('index') }}">
+        <span class="brand-mark">◆</span> Chirp
+      </a>
+
+      {% if user and has_search %}
+      <form class="search" method="get" action="{{ url_for('search') }}">
+        <input name="q" value="{{ query or '' }}" placeholder="Search posts" aria-label="Search posts">
+      </form>
+      {% endif %}
+
+      {% if user %}
+      <div class="me">
+        <span class="avatar small" style="background: {{ user['username'] | avatar_color }}">{{ user['username'][0] | upper }}</span>
+        <span class="me-name">{{ user['username'] }}</span>
+        <a class="link" href="{{ url_for('logout') }}">Log out</a>
+      </div>
+      {% endif %}
+    </div>
+  </header>
+
+  <main class="page">
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

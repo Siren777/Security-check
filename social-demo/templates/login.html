@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="welcome">
+  <h1>Welcome to Chirp</h1>
+  <p class="muted">Share what's happening. Keep some things just for you.</p>
+
+  <div class="accounts">
+    {% for name in demo_users %}
+    <a class="account" href="{{ url_for('login', username=name) }}">
+      <span class="avatar" style="background: {{ name | avatar_color }}">{{ name[0] | upper }}</span>
+      <span class="account-name">{{ name }}</span>
+      <span class="muted">Log in</span>
+    </a>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}
