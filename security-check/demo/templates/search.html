@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Search posts | security check</title>
+  <style>
+    :root { color-scheme: light; font-family: system-ui, sans-serif; color: #182823; background: #f2f4ed; }
+    body { margin: 0; }
+    main { max-width: 720px; margin: 0 auto; padding: clamp(2rem, 9vw, 6rem) 1.25rem; }
+    header { border-top: 3px solid #255846; padding-top: 1.2rem; }
+    .brand { color: #255846; font: 600 0.9rem ui-monospace, monospace; }
+    h1 { font-size: clamp(2rem, 6vw, 3rem); line-height: 1.2; margin: 1.4rem 0; }
+    label { display: block; margin-bottom: 0.5rem; font-weight: 600; }
+    .search { display: flex; gap: 0.5rem; }
+    input, button { font: inherit; border-radius: 0.55rem; padding: 0.8rem 0.9rem; }
+    input { min-width: 0; flex: 1; border: 1px solid #657d72; background: #fff; color: inherit; }
+    button { border: 1px solid #255846; background: #255846; color: #fff; cursor: pointer; }
+    a { color: #255846; text-underline-offset: 0.18em; }
+    :focus-visible { outline: 3px solid #94630b; outline-offset: 3px; }
+    .hint { color: #43574d; font-size: 0.9rem; }
+    .error { color: #9c2e22; }
+    section { margin-top: 2.5rem; }
+    h2 { font-size: 1.05rem; }
+    ul { padding: 0; list-style: none; }
+    li { background: #fff; margin: 0.65rem 0; border: 1px solid #ced7cb; border-radius: 0.65rem; padding: 0.9rem 1rem; }
+    li p { margin: 0; overflow-wrap: anywhere; }
+    li small { display: block; margin-top: 0.4rem; color: #43574d; }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <span class="brand">security check</span>
+      <h1>Search posts</h1>
+    </header>
+    <form role="search" action="{{ url_for('index') }}" method="get">
+      <label for="keyword">Keyword</label>
+      <div class="search">
+        <input id="keyword" name="q" type="search" value="{{ keyword }}" maxlength="200" required>
+        <button type="submit">Search</button>
+      </div>
+      <p class="hint">Example: <a href="{{ url_for('index', q='coffee') }}">coffee</a></p>
+    </form>
+    {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+    {% if posts is not none %}
+    <section aria-labelledby="results">
+      <h2 id="results">Search results ({{ posts|length }})</h2>
+      {% if posts %}
+      <ul>
+        {% for post in posts %}
+        <li><p>{{ post.body }}</p><small>@{{ post.owner }}</small></li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p>No matching posts.</p>
+      {% endif %}
+    </section>
+    {% endif %}
+  </main>
+</body>
+</html>

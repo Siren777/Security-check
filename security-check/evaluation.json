@@ -1,0 +1,162 @@
+[
+  {
+    "source": "cursor.execute(f\"SELECT id FROM projects WHERE category = '{value}'\")",
+    "issue": true
+  },
+  {
+    "source": "cursor.execute(\"SELECT id FROM projects WHERE category = ?\", (value,))",
+    "issue": false
+  },
+  {
+    "source": "cursor.execute(f\"SELECT id FROM tickets WHERE category = '{value}'\")",
+    "issue": true
+  },
+  {
+    "source": "cursor.execute(\"SELECT id FROM tickets WHERE category = ?\", (value,))",
+    "issue": false
+  },
+  {
+    "source": "cursor.execute(f\"SELECT id FROM albums WHERE category = '{value}'\")",
+    "issue": true
+  },
+  {
+    "source": "cursor.execute(\"SELECT id FROM albums WHERE category = ?\", (value,))",
+    "issue": false
+  },
+  {
+    "source": "cursor.execute(f\"SELECT id FROM reports WHERE category = '{value}'\")",
+    "issue": true
+  },
+  {
+    "source": "cursor.execute(\"SELECT id FROM reports WHERE category = ?\", (value,))",
+    "issue": false
+  },
+  {
+    "source": "cursor.execute(f\"SELECT id FROM clients WHERE category = '{value}'\")",
+    "issue": true
+  },
+  {
+    "source": "cursor.execute(\"SELECT id FROM clients WHERE category = ?\", (value,))",
+    "issue": false
+  },
+  {
+    "source": "cursor.execute(f\"SELECT id FROM tasks WHERE category = '{value}'\")",
+    "issue": true
+  },
+  {
+    "source": "cursor.execute(\"SELECT id FROM tasks WHERE category = ?\", (value,))",
+    "issue": false
+  },
+  {
+    "source": "cursor.execute(f\"SELECT id FROM members WHERE category = '{value}'\")",
+    "issue": true
+  },
+  {
+    "source": "cursor.execute(\"SELECT id FROM members WHERE category = ?\", (value,))",
+    "issue": false
+  },
+  {
+    "source": "cursor.execute(f\"SELECT id FROM courses WHERE category = '{value}'\")",
+    "issue": true
+  },
+  {
+    "source": "cursor.execute(\"SELECT id FROM courses WHERE category = ?\", (value,))",
+    "issue": false
+  },
+  {
+    "source": "cursor.execute(f\"SELECT id FROM events WHERE category = '{value}'\")",
+    "issue": true
+  },
+  {
+    "source": "cursor.execute(\"SELECT id FROM events WHERE category = ?\", (value,))",
+    "issue": false
+  },
+  {
+    "source": "cursor.execute(f\"SELECT id FROM products WHERE category = '{value}'\")",
+    "issue": true
+  },
+  {
+    "source": "cursor.execute(\"SELECT id FROM products WHERE category = ?\", (value,))",
+    "issue": false
+  },
+  {
+    "source": "cursor.execute(\"SELECT id FROM teams WHERE category = \" + value)",
+    "issue": true
+  },
+  {
+    "source": "cursor.execute(\"SELECT id FROM teams WHERE category = ?\", (value,))",
+    "issue": false
+  },
+  {
+    "source": "cursor.execute(\"SELECT id FROM reviews WHERE category = \" + value)",
+    "issue": true
+  },
+  {
+    "source": "cursor.execute(\"SELECT id FROM reviews WHERE category = ?\", (value,))",
+    "issue": false
+  },
+  {
+    "source": "cursor.execute(\"SELECT id FROM cities WHERE category = \" + value)",
+    "issue": true
+  },
+  {
+    "source": "cursor.execute(\"SELECT id FROM cities WHERE category = ?\", (value,))",
+    "issue": false
+  },
+  {
+    "source": "cursor.execute(\"SELECT id FROM accounts WHERE category = \" + value)",
+    "issue": true
+  },
+  {
+    "source": "cursor.execute(\"SELECT id FROM accounts WHERE category = ?\", (value,))",
+    "issue": false
+  },
+  {
+    "source": "cursor.execute(\"SELECT id FROM meetings WHERE category = \" + value)",
+    "issue": true
+  },
+  {
+    "source": "cursor.execute(\"SELECT id FROM meetings WHERE category = ?\", (value,))",
+    "issue": false
+  },
+  {
+    "source": "cursor.execute(\"SELECT id FROM schedules WHERE category = \" + value)",
+    "issue": true
+  },
+  {
+    "source": "cursor.execute(\"SELECT id FROM schedules WHERE category = ?\", (value,))",
+    "issue": false
+  },
+  {
+    "source": "cursor.execute(\"SELECT id FROM contacts WHERE category = \" + value)",
+    "issue": true
+  },
+  {
+    "source": "cursor.execute(\"SELECT id FROM contacts WHERE category = ?\", (value,))",
+    "issue": false
+  },
+  {
+    "source": "cursor.execute(\"SELECT id FROM notes WHERE category = \" + value)",
+    "issue": true
+  },
+  {
+    "source": "cursor.execute(\"SELECT id FROM notes WHERE category = ?\", (value,))",
+    "issue": false
+  },
+  {
+    "source": "cursor.execute(\"SELECT id FROM listings WHERE category = \" + value)",
+    "issue": true
+  },
+  {
+    "source": "cursor.execute(\"SELECT id FROM listings WHERE category = ?\", (value,))",
+    "issue": false
+  },
+  {
+    "source": "cursor.execute(\"SELECT id FROM services WHERE category = \" + value)",
+    "issue": true
+  },
+  {
+    "source": "cursor.execute(\"SELECT id FROM services WHERE category = ?\", (value,))",
+    "issue": false
+  }
+]

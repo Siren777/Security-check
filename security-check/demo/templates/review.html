@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Code review | security check</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='review.css') }}">
+  <script defer src="{{ url_for('static', filename='review.js') }}"></script>
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="/">security check</a>
+    <div class="top-actions"><span class="local">● Local</span><button id="settings" type="button">API settings</button></div>
+  </header>
+  <main>
+    <div class="heading">
+      <h1>Code review</h1>
+      <p>Upload a feature patch to check its merge against your local main branch.</p>
+    </div>
+    <div class="workspace">
+      <section class="panel chat" aria-labelledby="conversation-label">
+        <h2 id="conversation-label">Review conversation</h2>
+        <div id="messages" class="messages" role="log" aria-label="Review conversation">
+          <article class="message">
+            <strong>Review assistant</strong>
+            <p>Choose the target repository and upload a Git patch. Generate one from your feature branch with git diff --full-index --binary main...HEAD > feature.patch.</p>
+          </article>
+        </div>
+        <form id="review-form" class="composer">
+          <label for="repo">Local repository root</label>
+          <input id="repo" name="repo" required placeholder="/absolute/path/to/project">
+          <label for="code">Feature patch (.patch or .diff, up to 1 MB)</label>
+          <input id="code" type="file" name="patch" accept=".patch,.diff" required>
+          <div class="actions">
+            <button class="primary" type="submit">Start review <span aria-hidden="true">↑</span></button>
+          </div>
+        </form>
+      </section>
+      <aside class="panel evidence" aria-labelledby="evidence-label">
+        <h2 id="evidence-label">Pipeline results</h2>
+        <nav class="tabs" aria-label="Pipeline views">
+          <button type="button" data-view="local-review" aria-pressed="true">Current review</button>
+          <button type="button" data-view="history" aria-pressed="false">Run history and learning</button>
+        </nav>
+        <section id="local-review">
+          <ol id="stages" class="stages">
+            {% for name in ('Spec', 'Build', 'Test', 'Security', 'Ship') %}
+            <li><strong>{{ name }}</strong><span class="status">Waiting</span></li>
+            {% endfor %}
+          </ol>
+          <details id="current-pr" hidden>
+            <summary>Pull request draft</summary>
+            <pre id="draft"></pre>
+            <button id="download" type="button">Download Markdown</button>
+          </details>
+        </section>
+        <section id="history" hidden>
+          {% if files %}
+          <form method="get" id="run-form">
+            <label for="run">Demo run</label>
+            <select name="run" id="run">
+              {% for run_id, metrics in runs %}
+              <option value="{{ run_id }}"{% if selected == run_id %} selected{% endif %}>{{ run_id[:8] }}{% if loop.first %} · Latest{% endif %}{% if metrics.adopt %} · Model adopted{% endif %}</option>
+              {% endfor %}
+            </select>
+          </form>
+          <ol class="stages">
+            <li><strong>Spec</strong><span class="status">Complete</span><p>Search public posts and the viewer’s own private posts.</p></li>
+            <li><strong>Build</strong><span class="status">Complete</span><p>Loaded the demo feature and generated the patch.</p></li>
+            <li><strong>Test</strong><span class="status">Passed</span><p>Regression tests checked post visibility and search behavior.</p></li>
+            <li><strong>Security</strong><span class="status">Passed</span><p>Static review findings: {{ security.static_example|length }} in the reference example and {{ security.app|length }} in the reviewed app.</p></li>
+            <li><strong>Ship</strong><span class="status">Draft ready</span><p>Saved the patch and verification results for review.</p></li>
+          </ol>
+          <h3>Local learning</h3>
+          <p class="muted">40 fixed synthetic evaluation cases · {{ learning.verified_fixes }} verified fix{% if learning.verified_fixes != 1 %}es{% endif %}</p>
+          <table>
+            <thead><tr><th scope="col">Metric</th><th scope="col">Before training</th><th scope="col">Candidate</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Correct detections</th><td>{{ learning.current_detections }}/20</td><td>{{ learning.candidate_detections }}/20</td></tr>
+              <tr><th scope="row">False positives</th><td>{{ learning.current_false_positives }}/20</td><td>{{ learning.candidate_false_positives }}/20</td></tr>
+            </tbody>
+          </table>
+          <p>{{ "Candidate adopted" if learning.adopt else "Current model retained" }}. Regressions: {{ learning.regressions }}. New false positives: {{ learning.new_false_positives }}. Evaluation failures: {{ learning.failures }}.</p>
+          {% if adoption and not learning.adopt %}
+          <p class="muted">Last adopted model: {{ adoption.current_detections }}/20 → {{ adoption.candidate_detections }}/20 correct detections.</p>
+          {% endif %}
+          <details><summary>Pull request draft</summary><pre>{{ files['PR.md'] }}</pre></details>
+          <details><summary>Test log</summary><pre>{{ files['tests.txt'] }}</pre></details>
+          <details><summary>Static analysis details</summary><pre>{{ files['security.json'] }}</pre></details>
+          <details><summary>Feature patch</summary><pre>{{ files['feature.diff'] }}</pre></details>
+          {% else %}
+          <p>No completed pipeline runs yet.</p>
+          {% endif %}
+        </section>
+      </aside>
+    </div>
+    <footer><a href="{{ url_for('index') }}">Post search demo</a></footer>
+  </main>
+  <dialog id="api-dialog" aria-labelledby="api-label">
+    <form id="api-form">
+      <h2 id="api-label">OpenAI API settings</h2>
+      <p>The key is used only while this tab is open. OpenAI receives the selected general question. Your code and review results stay on this Mac.</p>
+      <label for="api-key">API key</label>
+      <input id="api-key" type="password" autocomplete="off" placeholder="sk-…">
+      <label for="topic">General question</label>
+      <select id="topic"><option value="sql">Safe SQLite search queries</option><option value="tests">Access control regression tests</option></select>
+      <p id="api-error" role="alert"></p>
+      <div class="actions">
+        <button id="close-settings" type="button">Close</button>
+        <button class="primary" type="submit">Ask AI</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>
