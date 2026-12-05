@@ -1,3 +1,4 @@
+{% from "_macros.html" import avatar with context %}
 <!doctype html>
 <html lang="en">
 <head>
@@ -9,28 +10,77 @@
 <body>
   <header class="topbar">
     <div class="topbar-inner">
-      <a class="brand" href="{{ url_for('index') }}">
-        <span class="brand-mark">◆</span> Chirp
-      </a>
-
-      {% if user and has_search %}
-      <form class="search" method="get" action="{{ url_for('search') }}">
-        <input name="q" value="{{ query or '' }}" placeholder="Search posts" aria-label="Search posts">
-      </form>
-      {% endif %}
+      <a class="brand" href="{{ url_for('index') }}"><span class="brand-mark">◆</span> Chirp</a>
 
       {% if user %}
-      <div class="me">
-        <span class="avatar small" style="background: {{ user['username'] | avatar_color }}">{{ user['username'][0] | upper }}</span>
-        <span class="me-name">{{ user['username'] }}</span>
-        <a class="link" href="{{ url_for('logout') }}">Log out</a>
-      </div>
+      <nav class="nav">
+        <a href="{{ url_for('index') }}" class="{% if request.endpoint == 'index' %}active{% endif %}">Home</a>
+        <a href="{{ url_for('profile', username=user['username']) }}" class="{% if request.endpoint == 'profile' and request.view_args.username == user['username'] %}active{% endif %}">Profile</a>
+      </nav>
+      {% if has_search %}
+      <form class="search" method="get" action="{{ url_for('search') }}">
+        <input name="q" value="{{ query or '' }}" placeholder="Search Chirp" aria-label="Search posts">
+      </form>
+      {% else %}
+      <div class="spacer"></div>
+      {% endif %}
+      <details class="me">
+        <summary>{{ avatar(user['username'], 'small') }}<span class="me-name">{{ user['display_name'] }}</span></summary>
+        <div class="menu">
+          <a href="{{ url_for('profile', username=user['username']) }}">Your profile</a>
+          <a href="{{ url_for('settings') }}">Edit profile</a>
+          <a href="{{ url_for('logout') }}">Log out @{{ user['username'] }}</a>
+        </div>
+      </details>
       {% endif %}
     </div>
   </header>
 
-  <main class="page">
-    {% block content %}{% endblock %}
-  </main>
+  <div class="layout{% if not user %} single{% endif %}">
+    <main class="page">
+      {% with messages = get_flashed_messages() %}
+        {% for m in messages %}<div class="flash">{{ m }}</div>{% endfor %}
+      {% endwith %}
+      {% block content %}{% endblock %}
+    </main>
+
+    {% if user %}
+    <aside class="sidebar">
+      <div class="card side-card">
+        <h3>Who to follow</h3>
+        {% for s in who_to_follow %}
+        <div class="suggest">
+          <a href="{{ url_for('profile', username=s['username']) }}">{{ avatar(s['username'], 'small') }}</a>
+          <div class="suggest-text">
+            <a class="post-user" href="{{ url_for('profile', username=s['username']) }}">{{ s['display_name'] }}</a>
+            <span class="muted">@{{ s['username'] }}</span>
+          </div>
+          <form method="post" action="{{ url_for('toggle_follow', username=s['username']) }}">
+            <input type="hidden" name="next" value="{{ request.full_path }}">
+            <button class="btn small">Follow</button>
+          </form>
+        </div>
+        {% else %}
+        <p class="muted">You follow everyone here. Popular!</p>
+        {% endfor %}
+      </div>
+      <p class="muted footer">Chirp · a demo app for the c0mpiled software factory</p>
+    </aside>
+    {% endif %}
+  </div>
+
+  <script>
+    document.querySelectorAll("textarea[data-counter]").forEach(function (box) {
+      var counter = box.closest("form").querySelector(".counter");
+      var max = parseInt(box.getAttribute("maxlength"), 10);
+      function update() {
+        var left = max - box.value.length;
+        counter.textContent = box.value.length ? left : "";
+        counter.classList.toggle("warn", left < 20);
+      }
+      box.addEventListener("input", update);
+      update();
+    });
+  </script>
 </body>
 </html>

@@ -1,17 +1,29 @@
 {% extends "base.html" %}
+{% from "_macros.html" import avatar with context %}
+{% block title %}Chirp · Log in{% endblock %}
 {% block content %}
 <section class="welcome">
-  <h1>Welcome to Chirp</h1>
-  <p class="muted">Share what's happening. Keep some things just for you.</p>
+  <div class="hero-mark">◆</div>
+  <h1>Happening now</h1>
+  <p class="muted">Join Chirp today. Share what's happening, keep some things just for you.</p>
 
+  <form class="card auth" method="post" action="{{ url_for('login_form') }}">
+    <input name="username" placeholder="Username" autocomplete="username" required>
+    <input name="password" type="password" placeholder="Password" autocomplete="current-password" required>
+    <button class="btn wide" type="submit">Log in</button>
+    <p class="muted">New here? <a class="link" href="{{ url_for('signup') }}">Create an account</a></p>
+  </form>
+
+  <h2 class="section-title center">Or try a demo account</h2>
   <div class="accounts">
-    {% for name in demo_users %}
-    <a class="account" href="{{ url_for('login', username=name) }}">
-      <span class="avatar" style="background: {{ name | avatar_color }}">{{ name[0] | upper }}</span>
-      <span class="account-name">{{ name }}</span>
-      <span class="muted">Log in</span>
+    {% for u in demo_users %}
+    <a class="account" href="{{ url_for('login', username=u['username']) }}">
+      {{ avatar(u['username'], 'large') }}
+      <span class="account-name">{{ u['display_name'] }}</span>
+      <span class="muted">@{{ u['username'] }}</span>
     </a>
     {% endfor %}
   </div>
+  <p class="muted small-note">Demo accounts use the password <code>{{ demo_password }}</code>.</p>
 </section>
 {% endblock %}

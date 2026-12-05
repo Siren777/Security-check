@@ -1,44 +1,30 @@
 {% extends "base.html" %}
-{% block title %}{% if query is not none %}Search · Chirp{% else %}Chirp{% endif %}{% endblock %}
+{% from "_macros.html" import post_card, compose with context %}
+{% block title %}{% if query is not none %}Search · Chirp{% else %}Home · Chirp{% endif %}{% endblock %}
 {% block content %}
 
 {% if query is none %}
-<form class="card compose" method="post" action="{{ url_for('create_post') }}">
-  <span class="avatar" style="background: {{ user['username'] | avatar_color }}">{{ user['username'][0] | upper }}</span>
-  <div class="compose-body">
-    <textarea name="content" rows="2" placeholder="What's happening?" required></textarea>
-    <div class="compose-actions">
-      <label class="toggle">
-        <input type="checkbox" name="is_private" value="1">
-        <span>🔒 Only me</span>
-      </label>
-      <button class="btn" type="submit">Post</button>
-    </div>
+  {{ compose(next_url=request.full_path) }}
+  <div class="tabs">
+    <a href="{{ url_for('index') }}" class="{% if tab != 'following' %}active{% endif %}">For you</a>
+    <a href="{{ url_for('index', tab='following') }}" class="{% if tab == 'following' %}active{% endif %}">Following</a>
   </div>
-</form>
-<h2 class="section-title">Feed</h2>
 {% else %}
-<div class="results-head">
-  <h2 class="section-title">Results for “{{ query }}”</h2>
-  <a class="link" href="{{ url_for('index') }}">Back to feed</a>
-</div>
+  <div class="results-head">
+    <h2 class="section-title">Results for “{{ query }}”</h2>
+    <a class="link" href="{{ url_for('index') }}">Back to feed</a>
+  </div>
 {% endif %}
 
 <ul class="posts">
   {% for p in posts %}
-  <li class="card post">
-    <span class="avatar" style="background: {{ p['username'] | avatar_color }}">{{ p['username'][0] | upper }}</span>
-    <div class="post-body">
-      <div class="post-meta">
-        <span class="post-user">{{ p['username'] }}</span>
-        <span class="muted">@{{ p['username'] }}</span>
-        {% if p['is_private'] %}<span class="badge">🔒 Private</span>{% endif %}
-      </div>
-      <p class="post-text">{{ p['content'] }}</p>
-    </div>
-  </li>
+    {{ post_card(p, next_url=request.full_path) }}
   {% else %}
-  <li class="empty muted">{% if query is none %}No posts yet. Say hello!{% else %}No posts match your search.{% endif %}</li>
+    <li class="empty muted">
+      {% if query is not none %}No posts match your search.
+      {% elif tab == 'following' %}Nothing here yet. Follow people from “Who to follow”.
+      {% else %}No posts yet. Say hello!{% endif %}
+    </li>
   {% endfor %}
 </ul>
 {% endblock %}

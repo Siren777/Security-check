@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Edit profile · Chirp{% endblock %}
+{% block content %}
+<h2 class="section-title">Edit profile</h2>
+<form class="card auth left" method="post" action="{{ url_for('settings') }}">
+  <label>Name
+    <input name="display_name" maxlength="50" required value="{{ user['display_name'] }}">
+  </label>
+  <label>Bio
+    <textarea name="bio" rows="3" maxlength="160" data-counter>{{ user['bio'] }}</textarea>
+  </label>
+  <div class="compose-actions">
+    <a class="link" href="{{ url_for('profile', username=user['username']) }}">Cancel</a>
+    <span class="push counter muted"></span>
+    <button class="btn" type="submit">Save</button>
+  </div>
+</form>
+{% endblock %}

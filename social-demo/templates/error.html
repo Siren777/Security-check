@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}{{ code }} · Chirp{% endblock %}
+{% block content %}
+<section class="welcome">
+  <div class="hero-mark">◆</div>
+  <h1>Hmm, nothing here</h1>
+  <p class="muted">{{ message }}</p>
+  <p><a class="btn" href="{{ url_for('index') }}">Back home</a></p>
+</section>
+{% endblock %}

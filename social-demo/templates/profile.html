@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% from "_macros.html" import post_card, avatar, compose with context %}
+{% block title %}{{ person['display_name'] }} (@{{ person['username'] }}) · Chirp{% endblock %}
+{% block content %}
+<section class="card profile">
+  <div class="cover" style="background: {{ person['username'] | avatar_color }}"></div>
+  <div class="profile-head">
+    {{ avatar(person['username'], 'large') }}
+    {% if person['id'] == user['id'] %}
+      <a class="btn ghost" href="{{ url_for('settings') }}">Edit profile</a>
+    {% else %}
+      <form method="post" action="{{ url_for('toggle_follow', username=person['username']) }}">
+        {% if stats['is_following'] %}
+          <button class="btn ghost following" data-hover="Unfollow">Following</button>
+        {% else %}
+          <button class="btn">Follow</button>
+        {% endif %}
+      </form>
+    {% endif %}
+  </div>
+  <h1 class="profile-name">{{ person['display_name'] }}</h1>
+  <p class="muted">@{{ person['username'] }}</p>
+  {% if person['bio'] %}<p class="bio">{{ person['bio'] }}</p>{% endif %}
+  <p class="muted">📅 Joined {{ person['created_at'] | joined }}</p>
+  <p class="stats">
+    <span><b>{{ stats['following'] }}</b> Following</span>
+    <span><b>{{ stats['followers'] }}</b> {{ 'Follower' if stats['followers'] == 1 else 'Followers' }}</span>
+    <span><b>{{ posts | length }}</b> Posts</span>
+  </p>
+</section>
+
+{% if person['id'] == user['id'] %}
+  {{ compose(next_url=request.path) }}
+{% endif %}
+
+<h2 class="section-title">Posts</h2>
+<ul class="posts">
+  {% for p in posts %}
+    {{ post_card(p, next_url=request.path) }}
+  {% else %}
+    <li class="empty muted">No posts yet.</li>
+  {% endfor %}
+</ul>
+{% endblock %}

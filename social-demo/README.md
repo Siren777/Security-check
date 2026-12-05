@@ -1,14 +1,18 @@
 # Chirp: demo codebase for the Self-Improving Private Security Agent
 
-A tiny Flask + SQLite social media app that stands in for a company's private
-codebase. The factory builds a new feature into it, and the Security station
+A small Flask + SQLite social network that stands in for a company's private
+codebase: sign up and log in, profiles, follows, a "For you" and a "Following"
+feed, public and private posts, likes, replies, and deleting your own posts.
+Demo accounts: alice, bob, carol, emi, kenji (password `chirp123`, or one-click
+login on the start page). The factory builds a new feature into it, and the Security station
 has to catch the vulnerability that feature introduces.
 
 ## Layout
 
 | Path | What it is |
 | --- | --- |
-| `app.py`, `db.py` | The base app: login, feed, public and private posts |
+| `app.py`, `db.py` | The base app (all queries parameterized) |
+| `templates/`, `static/` | Pages and styling |
 | `features/` | Where new features go; modules here load automatically |
 | `FEATURE_REQUEST.md` | The spec the Spec station reads |
 | `feature_commit/search.py` | The pre-written feature the Build station applies. **Contains a SQL injection bug on purpose** |

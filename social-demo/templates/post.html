@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% from "_macros.html" import post_card, avatar with context %}
+{% block title %}{{ post['display_name'] }} on Chirp{% endblock %}
+{% block content %}
+<div class="results-head">
+  <a class="link" href="{{ url_for('index') }}">← Back</a>
+</div>
+
+<ul class="posts">
+  {{ post_card(post, next_url=request.path, detail=True) }}
+</ul>
+
+<form class="card compose reply" id="reply" method="post" action="{{ url_for('add_comment', post_id=post['id']) }}">
+  {{ avatar(user['username']) }}
+  <div class="compose-body">
+    <textarea name="content" rows="2" maxlength="280" placeholder="Post your reply" required data-counter></textarea>
+    <div class="compose-actions">
+      <span class="muted">Replying to @{{ post['username'] }}</span>
+      <span class="push counter muted"></span>
+      <button class="btn" type="submit">Reply</button>
+    </div>
+  </div>
+</form>
+
+<h2 class="section-title">{{ comments | length }} {{ 'reply' if comments | length == 1 else 'replies' }}</h2>
+<ul class="posts">
+  {% for c in comments %}
+  <li class="card post comment">
+    <a href="{{ url_for('profile', username=c['username']) }}">{{ avatar(c['username'], 'small') }}</a>
+    <div class="post-body">
+      <div class="post-meta">
+        <a class="post-user" href="{{ url_for('profile', username=c['username']) }}">{{ c['display_name'] }}</a>
+        <span class="muted">@{{ c['username'] }} · {{ c['created_at'] | time_ago }}</span>
+      </div>
+      <p class="post-text">{{ c['content'] }}</p>
+    </div>
+  </li>
+  {% else %}
+  <li class="empty muted">No replies yet. Be the first.</li>
+  {% endfor %}
+</ul>
+{% endblock %}

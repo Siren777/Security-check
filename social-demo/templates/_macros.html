@@ -1,0 +1,54 @@
+{% macro avatar(username, size="") -%}
+<span class="avatar {{ size }}" style="background: {{ username | avatar_color }}">{{ (username or "?")[0] | upper }}</span>
+{%- endmacro %}
+
+{# Works for full feed rows and for simpler rows (e.g. from the search feature). #}
+{% macro post_card(p, next_url="/", detail=False) -%}
+<li class="card post{% if detail %} detail{% endif %}" id="post-{{ p['id'] }}">
+  <a href="{{ url_for('profile', username=p['username']) }}">{{ avatar(p['username']) }}</a>
+  <div class="post-body">
+    <div class="post-meta">
+      <a class="post-user" href="{{ url_for('profile', username=p['username']) }}">{{ p['display_name'] or p['username'] }}</a>
+      <span class="muted">@{{ p['username'] }}</span>
+      {% if p['created_at'] %}<span class="muted">· {{ p['created_at'] | time_ago }}</span>{% endif %}
+      {% if p['is_private'] %}<span class="badge">🔒 Private</span>{% endif %}
+    </div>
+    {% if detail %}
+      <p class="post-text big">{{ p['content'] }}</p>
+    {% else %}
+      <a class="post-link" href="{{ url_for('post_detail', post_id=p['id']) }}"><p class="post-text">{{ p['content'] }}</p></a>
+    {% endif %}
+    <div class="actions">
+      <a class="action" href="{{ url_for('post_detail', post_id=p['id']) }}#reply" title="Reply">💬 <span>{{ p['comment_count'] or 0 }}</span></a>
+      <form method="post" action="{{ url_for('toggle_like', post_id=p['id']) }}">
+        <input type="hidden" name="next" value="{{ next_url }}">
+        <button class="action like{% if p['liked'] %} on{% endif %}" title="Like">{% if p['liked'] %}♥{% else %}♡{% endif %} <span>{{ p['like_count'] or 0 }}</span></button>
+      </form>
+      {% if user and p['username'] == user['username'] %}
+      <form method="post" action="{{ url_for('delete_post', post_id=p['id']) }}" class="push"
+            onsubmit="return confirm('Delete this post?');">
+        <button class="action danger" title="Delete">🗑</button>
+      </form>
+      {% endif %}
+    </div>
+  </div>
+</li>
+{%- endmacro %}
+
+{% macro compose(placeholder="What's happening?", next_url="/") -%}
+<form class="card compose" method="post" action="{{ url_for('create_post') }}">
+  {{ avatar(user['username']) }}
+  <div class="compose-body">
+    <input type="hidden" name="next" value="{{ next_url }}">
+    <textarea name="content" rows="2" maxlength="{{ max_post }}" placeholder="{{ placeholder }}" required data-counter></textarea>
+    <div class="compose-actions">
+      <label class="toggle">
+        <input type="checkbox" name="is_private" value="1">
+        <span>🔒 Only me</span>
+      </label>
+      <span class="push counter muted" aria-live="polite"></span>
+      <button class="btn" type="submit">Post</button>
+    </div>
+  </div>
+</form>
+{%- endmacro %}

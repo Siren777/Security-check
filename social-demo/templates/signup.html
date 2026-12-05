@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Join Chirp{% endblock %}
+{% block content %}
+<section class="welcome">
+  <div class="hero-mark">◆</div>
+  <h1>Create your account</h1>
+  <form class="card auth" method="post" action="{{ url_for('signup') }}">
+    <input name="display_name" placeholder="Name" maxlength="50" value="{{ (form or {}).get('display_name', '') }}">
+    <input name="username" placeholder="Username (a-z, 0-9, _)" required value="{{ (form or {}).get('username', '') }}" autocomplete="username">
+    <input name="password" type="password" placeholder="Password (6+ characters)" required autocomplete="new-password">
+    <button class="btn wide" type="submit">Sign up</button>
+    <p class="muted">Already have an account? <a class="link" href="{{ url_for('index') }}">Log in</a></p>
+  </form>
+</section>
+{% endblock %}
