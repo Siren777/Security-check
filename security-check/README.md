@@ -4,17 +4,17 @@ A local defensive review pipeline for a Flask and SQLite application. The demo r
 
 ## Review a feature from the terminal
 
-Run the launcher from inside the target repository, including a subdirectory. It discovers the repository root and compares committed changes on HEAD against local main in a disposable Git index.
+Run the commands below from the CLI directory after completing the setup in the [repository quickstart](../README.md#try-the-demo). The review command discovers the target repository root and compares committed changes on HEAD against local main in a disposable Git index.
 
 ```sh
-~/Desktop/dev/c0mpiled/security-check
-~/Desktop/dev/c0mpiled/security-check review --working-tree --diff
-~/Desktop/dev/c0mpiled/security-check review --patch feature.patch --output PR.md
-~/Desktop/dev/c0mpiled/security-check history
-~/Desktop/dev/c0mpiled/security-check ask tests
+./security-check review --repo /path/to/project
+./security-check review --repo /path/to/project --working-tree --diff
+./security-check review --repo /path/to/project --patch feature.patch --output PR.md
+./security-check history
+./security-check ask tests
 ```
 
-Use `--repo /path/to/project` to select another repository. Working-tree mode includes tracked edits and staged new files. Stage untracked files to include them. The five stages report the merge preview, Python syntax and static findings, and a local PR draft. Project regression tests require a separate run. Exit status 0 indicates a completed review with no findings, 1 indicates findings or a blocked review, and 2 indicates an input or operational error. For general AI advice, set OPENAI_API_KEY in the environment or in the Git-ignored .env file beside cli.py. Enter the key after OPENAI_API_KEY=. The environment takes precedence. If both are empty, the command prompts privately. Only the selected preset question is sent.
+Use `--repo /path/to/project` to select another repository. Working-tree mode includes tracked edits and staged new files. Stage untracked files to include them. The five stages report the merge preview, Python syntax and static findings, and a local PR draft. Project regression tests require a separate run. Exit status 0 indicates a completed review with no findings, 1 indicates findings or a blocked review, and 2 indicates an input or operational error. For general AI advice, set `OPENAI_API_KEY` in the environment or create a Git-ignored `.env` file beside `cli.py`. Enter the key after `OPENAI_API_KEY=`. The environment takes precedence. If both are empty, the command prompts privately. Only the selected preset question is sent.
 
 ## Run the pipeline
 
@@ -37,7 +37,7 @@ After reviewing the files, record a local approval. The command checks the hashe
 - Build loads the prepared search feature. Security uses AST rules to inspect SQL execution calls. The reference example is used only as static analysis input.
 - A verified run records the before-and-after SQL examples locally in SQLite, deduplicates them, and trains a lightweight classifier. Subsequent runs record the active model's prediction as a separate signal alongside static review.
 - The fixed synthetic evaluation contains 20 issue cases and 20 clean cases. A candidate must improve correct detections by at least two and have zero regressions, new false positives, and evaluation failures. Repeating the same candidate retains the current model.
-- The evaluation file is hash-locked. The gate checks exact source overlap with training data. The templated data is for the demo and cannot establish real-world detection performance. MLX/LoRA and pretraining on public examples are outside this MVP.
+- The evaluation file is hash-locked. The gate checks exact source overlap with training data. The templated data is for the demo and cannot establish real-world detection performance. The demo classifier and the Qwen LoRA adapter have separate training commands and model state.
 
 ## Local Qwen
 
@@ -65,7 +65,7 @@ python3.12 -m venv .factory/mlx-env
 ./security-check demo
 ```
 
-The CLI prefers the installed Metal runtime. In a headless session on this Mac it can load a CPU build of the same MLX library from `.factory/mlx-cpu/libmlx.dylib`.
+The CLI prefers the installed Metal runtime. For headless sessions, it can also load a separately built CPU version of the same MLX library from `.factory/mlx-cpu/libmlx.dylib`.
 
 ## Train with the external teacher
 
